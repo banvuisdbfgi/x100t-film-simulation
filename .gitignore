@@ -1,0 +1,7 @@
+# Proprietary Fujifilm firmware dumps / generated images (never commit)
+inputs/*
+!inputs/README.md
+build/
+dist/
+__pycache__/
+*.pyc
