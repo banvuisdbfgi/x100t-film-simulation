@@ -10,6 +10,10 @@
 
 ## 使用方式
 
+> **直接下载开机包：[X100T_v1.0.0.zip](https://github.com/banvuisdbfgi/x100t-film-simulation/releases/download/v1.0.0/X100T_v1.0.0.zip)**
+>
+> 也可以在 GitHub 仓库页面右侧的 **Releases → v1.0.0 → Assets** 中下载；`Source code (zip)` 是源码，不是开机包。
+
 ### 1. SD 卡准备与格式化
 
 #### 1. 选卡建议
