@@ -10,7 +10,7 @@ EXPECT = {
     "vendor/sd-boot-0.3.1/ffboot.bin": (1488, "a74569eb3ca2a8b58ba4ac023c8b39707c25619cc10a4ef30c70acf59114ea3e"),
     "vendor/sd-boot-0.3.1/ffsys.bin": (1024, "385b6ae154b9b805802f52ee9c2ee7291bcdcb752a57ed40e7cda1d5f73c3765"),
     "vendor/sd-boot-0.3.1/FM_EXR2.BIN": (56476, "8a73a2988c83d6940d37d3174412a00df1e3493650c42fed271427ca2a0fc500"),
-    "docs/说明.txt": (6906, "dfbfa0801947381b719f31e21d2b68b480319e70e364fc6205e29ccddfd7efcb"),
+    "docs/说明.txt": (1674, "1c312c9dd1dd71ac9abf50a0eb53ba024b6899d01f30b5e42dbeaf13da5b8a14"),
 }
 ZIP_NAME = "X100T_v1.0.0.zip"
 ZIP_FILES = {
