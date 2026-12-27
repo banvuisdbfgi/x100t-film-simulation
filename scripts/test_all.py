@@ -154,6 +154,50 @@ for i in range(10): assert struct.unpack_from('<I',b,0x50e040+i*32)[0]==0xff0000
 assert struct.unpack_from('<I',b,0x50e040+10*32)[0]==0xffffffff
 for i in range(11,20): assert b[0x50e040+i*32:0x50e040+(i+1)*32]==b'\0'*32
 print('PASS Q direct tile records: 10 entries + terminator')
+# film validity tables: raw14..23 (last two raw22/raw23 must be accepted)
+END=0x7ffffffe
+def su32(a): return struct.unpack_from('<I',stock,a)[0]
+def bu32(a): return struct.unpack_from('<I',b,a)[0]
+def srows(ptr,n,stride): return [list(struct.unpack_from(f'<{stride}I',stock,ptr+i*4*stride)) for i in range(n)]
+# main + three bracket conversion slots
+for slot,vals_row in [(0xb58bcc,None)]+[(s,1) for s in (0xb58bd4,0xb58bd8,0xb58bdc)]:
+ old_rows=srows(su32(slot),14,4); ptr=bu32(slot)
+ rows=[list(struct.unpack_from('<4I',b,ptr+i*16)) for i in range(14+10)]
+ assert rows[:14]==old_rows,(hex(slot),rows[:14])
+ for i,v in enumerate(range(14,24)):
+  want=[v,v-3,v,END] if vals_row is None else [v,END,v,END]
+  assert rows[14+i]==want,(hex(slot),v,rows[14+i],want)
+ assert struct.unpack_from('<4I',b,ptr+(14+10)*16)==(0xffff,)*4,hex(slot)
+print('PASS film conversion slots: 14 stock rows + raw14..23 custom rows + terminator')
+# four availability tables
+for entry in (0xab7684,0xab7a5c,0xab7a68,0xab7a74):
+ ptr=bu32(entry); oldp=su32(entry); old_rows=[]
+ for i in range(14):
+  row=list(struct.unpack_from('<9I',stock,oldp+i*36)); old_rows.append(row)
+  if row[0]==END: break
+ new_rows=[]
+ for i in range(24):
+  row=list(struct.unpack_from('<9I',b,ptr+i*36)); new_rows.append(row)
+  if row[0]==END: break
+ old_data=old_rows[:-1]
+ assert new_rows[:len(old_data)]==old_data,(hex(entry),old_rows,new_rows[:len(old_data)])
+ flags=next(r[1:] for r in old_data if r[0]==13)
+ assert new_rows[len(old_data):len(old_data)+10]==[[v]+flags for v in range(14,24)],hex(entry)
+ assert new_rows[-1][0]==END and len(new_rows)==len(old_data)+10+1,hex(entry)
+print('PASS film availability tables: raw14..23 rows present before sentinel')
+# compatibility keys/rules + column count
+def imm16(site):
+ lo,hi=struct.unpack_from('<II',b,site)
+ return (((hi>>4)&0xf000|(hi&0xfff))<<16)|((lo>>4)&0xf000|(lo&0xfff))
+assert bu32(0x8a1e00)==0xe3a03016             # mov r3, #22 columns (12 stock + 10 custom)
+nk=imm16(0x8a1e1c); nr=imm16(0x8a1e24)
+assert struct.unpack_from('<22I',b,nk)==tuple(list(struct.unpack_from('<12I',stock,0xa750d4))+list(range(14,24)))
+assert struct.unpack_from('<22I',b,nr)==tuple(list(struct.unpack_from('<12I',stock,0xa752a8))+[0]*10)
+print('PASS compatibility: 22 columns, keys/rules include raw14..23')
+# sentinel bounds: 22 -> 24
+assert bu32(0x1088268)==0xe3560018
+assert bu32(0x1087100)==0xe3a01018 and bu32(0x1088488)==0xe3a01018
+print('PASS validity sentinel: 24 (raw14..23 valid, raw24 rejected)')
 # text
 TXT=0x514000; FIRST=0xcca; STR=66
 def dec(tid):

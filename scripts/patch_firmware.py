@@ -191,6 +191,69 @@ base[0x510600:0x510800]=b'\0'*0x200
 t=asmb(stub,0x510600); assert len(t)<=0x180,len(t); base[0x510600:0x510600+len(t)]=t
 
 # ---------------------------------------------------------------------------
+# 4b) Film-choice validity tables for raw14..23 (stock 14 rows + 10 custom).
+#     Without these tables the firmware only accepts raw<=21, so the last two
+#     new films (raw22 Kodak Portra 800, raw23 HASSELBLAD) cannot be selected.
+# ---------------------------------------------------------------------------
+END=0x7ffffffe
+def su32(a): return struct.unpack_from('<I',stock,a)[0]
+def srows(ptr,n,stride): return [list(struct.unpack_from(f'<{stride}I',stock,ptr+i*4*stride)) for i in range(n)]
+VALID_BASE=0x512000
+VALID_LIMIT=0x513400   # FAMILY table starts here
+# The v41 baseline has its old raw14..21 tables here; clear them and rebuild.
+base[VALID_BASE:VALID_LIMIT]=b'\0'*(VALID_LIMIT-VALID_BASE)
+vc_addr=VALID_BASE
+def vplace(ws):
+    global vc_addr
+    d=struct.pack(f'<{len(ws)}I',*ws)
+    assert all(x==0 for x in base[vc_addr:vc_addr+len(d)]),hex(vc_addr)
+    base[vc_addr:vc_addr+len(d)]=d
+    a=vc_addr; vc_addr=(vc_addr+len(d)+7)&~7; return a
+CUSTOM_VALS=list(range(FIRST_RAW,FIRST_RAW+N))
+# 4b.1 main conversion slot (14 rows x 4 words)
+stock_conv=srows(su32(0xb58bcc),14,4)
+assert [r[0] for r in stock_conv]==list(range(14))
+rows=[w for r in stock_conv for w in r]
+for v in CUSTOM_VALS: rows += [v,v-3,v,END]
+new_conv=vplace(rows+[0xffff]*4); w32(0xb58bcc,new_conv)
+# 4b.2 three bracket conversion slots
+for slot in (0xb58bd4,0xb58bd8,0xb58bdc):
+    stock_b=srows(su32(slot),14,4)
+    assert [r[0] for r in stock_b]==list(range(14))
+    rows=[w for r in stock_b for w in r]
+    for v in CUSTOM_VALS: rows += [v,END,v,END]
+    w32(slot,vplace(rows+[0xffff]*4))
+# 4b.3 four availability tables (9 words per row; same flags as raw13 row)
+for entry in (0xab7684,0xab7a5c,0xab7a68,0xab7a74):
+    ptr=su32(entry); rows=[]
+    for i in range(14):
+        row=list(struct.unpack_from('<9I',stock,ptr+i*36)); rows.append(row)
+        if row[0]==END: break
+    assert rows[-1][0]==END and [r[0] for r in rows[:-1]].count(13)==1,hex(entry)
+    flags=next(r[1:] for r in rows if r[0]==13)
+    body=rows[:-1]+[[v]+flags for v in CUSTOM_VALS]+rows[-1:]
+    w32(entry,vplace([x for r in body for x in r]))
+# 4b.4 compatibility keys/rules and column count 12 -> 12+N
+keys=list(struct.unpack_from('<12I',stock,0xa750d4)); rules=list(struct.unpack_from('<12I',stock,0xa752a8))
+assert keys[:2]==[0,0x24] and keys[-1]==13
+new_keys=vplace(keys+CUSTOM_VALS)
+new_rules=vplace(rules+[rules[-1]]*N)
+assert r32(0x8a1e00) in (0xe3a0300c,0xe3a03014)
+w32(0x8a1e00,0xe3a03000|(12+N))
+def with_imm(word,val): return (word & 0xfff0f000)|((val&0xf000)<<4)|(val&0xfff)
+assert (r32(0x8a1e1c)&0x0ff0f000)==0x03002000 and (r32(0x8a1e24)&0x0ff0f000)==0x03003000
+for site,val in ((0x8a1e1c,new_keys),(0x8a1e20,new_keys>>16),(0x8a1e24,new_rules),(0x8a1e28,new_rules>>16)):
+    w32(site,with_imm(r32(site),val))
+# 4b.5 validity sentinel in the three film checks: 22 -> 14+N (24)
+assert r32(0x1088268)==0xe3560016
+w32(0x1088268,0xe3560000|(14+N))
+for site in (0x1087100,0x1088488):
+    assert r32(site)==0xe3a01016
+    w32(site,0xe3a01000|(14+N))
+assert vc_addr<=VALID_LIMIT,hex(vc_addr)
+print('validity tables',hex(VALID_BASE),'..',hex(vc_addr),'conv',hex(new_conv),'compat',hex(new_keys),hex(new_rules))
+
+# ---------------------------------------------------------------------------
 # 5) Icons: stock 11 main + 10 live badges restored; 10 new 36x36 high keys 0xc05..0xc0e,
 #    and 10 matching Q 80x48 big icons in keys 0xbf2..0xbfb.
 # ---------------------------------------------------------------------------

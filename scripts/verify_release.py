@@ -5,12 +5,12 @@ from pathlib import Path
 from paths import ROOT, BUILD
 
 EXPECT = {
-    "build/v1.0.0/ffboot.bin": (32768000, "3cfdb87d3b3313dea013a40c5467efe16a606a367bfff74ed28fce00480d4d9d"),
-    "build/v1.0.0/stage3_payload.bin": (116448, "cd1691c7a03afa0ab461e1b5afe577e800e3a40a1c5daecfbc8cf299e8887ff2"),
+    "build/v1.0.0/ffboot.bin": (32768000, "e57494a536ce402c3c8355d5a4404f74c6007d2509b219321419e21ceb79ad80"),
+    "build/v1.0.0/stage3_payload.bin": (116768, "5d10ef0cab58ee0f9438399607fcd1434aaffa9f4d2fb890f8566b7c26b8de9f"),
     "vendor/sd-boot-0.3.1/ffboot.bin": (1488, "a74569eb3ca2a8b58ba4ac023c8b39707c25619cc10a4ef30c70acf59114ea3e"),
     "vendor/sd-boot-0.3.1/ffsys.bin": (1024, "385b6ae154b9b805802f52ee9c2ee7291bcdcb752a57ed40e7cda1d5f73c3765"),
     "vendor/sd-boot-0.3.1/FM_EXR2.BIN": (56476, "8a73a2988c83d6940d37d3174412a00df1e3493650c42fed271427ca2a0fc500"),
-    "docs/说明.txt": (1792, "3d887ef1b316a047f565282ea298c6c59d0029d97e056d29b21b768f936186cb"),
+    "docs/说明.txt": (1792, "93c5801ff880f823a58f6adfb3735c30d13a087df18bcff7746e3a129f317752"),
 }
 ZIP_NAME = "X100T_v1.0.0.zip"
 ZIP_FILES = {
@@ -18,8 +18,8 @@ ZIP_FILES = {
     "ffsys.bin": EXPECT["vendor/sd-boot-0.3.1/ffsys.bin"][1],
     "FM_EXR2.BIN": EXPECT["vendor/sd-boot-0.3.1/FM_EXR2.BIN"][1],
     "说明.txt": EXPECT["docs/说明.txt"][1],
-    "FUJIMOD/SYSTEM/STORE/CD1691C7.A03": EXPECT["build/v1.0.0/stage3_payload.bin"][1],
-    "FUJIMOD/SYSTEM/X100T111/A.JSN": "d753a5f84991ae5a6fb6b17510a16aebae3f3acf69c8d8ca980e28c31964b527",
+    "FUJIMOD/SYSTEM/STORE/5D10EF0C.AB5": EXPECT["build/v1.0.0/stage3_payload.bin"][1],
+    "FUJIMOD/SYSTEM/X100T111/A.JSN": "3403786419f1336df3a8c2994e0998e47bf30a60ada25c3ec73e734f2c155170",
     "FUJIMOD/SYSTEM/X100T111/STATE.JSN": "c2e6072c0c6f5a5cded374cc16ad125d48da57d364c9d1126702361f99971053",
 }
 
