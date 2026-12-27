@@ -328,6 +328,101 @@ for i in range(N):
     w32(0x50e040+i*32,0xff000000|(0xbf2+i))
 w32(0x50e040+N*32,0xffffffff)
 
+# ---------------------------------------------------------------------------
+# 8) EXIF Software (0x0131): FUJIFILM + custom film name
+#    Hook at 0x529600 runs after stock IFD0 writer 0x1ca170c.
+#    Stock films -> "FUJIFILM"; custom raw 14..23 -> "FUJIFILM - <name>".
+# ---------------------------------------------------------------------------
+EXIF_CODE=0x529600
+EXIF_DEFAULT=0x529800
+EXIF_PTRS=0x529880
+EXIF_STRS=0x529900
+assert all(x==0 for x in stock[EXIF_CODE:0x529f80]), 'EXIF scratch area not free in stock'
+EXIF_LABELS=[
+    'FUJIFILM - CLASSIC Neg.',
+    'FUJIFILM - FUJI NN',
+    'FUJIFILM - RICOH POSITIVE',
+    'FUJIFILM - RICOH NEGATIVE',
+    'FUJIFILM - 400H',
+    'FUJIFILM - KODAK 5207',
+    'FUJIFILM - KODAK Gold',
+    'FUJIFILM - Kodak Ektar 100',
+    'FUJIFILM - Kodak Portra 800',
+    'FUJIFILM - HASSELBLAD',
+]
+assert len(EXIF_LABELS)==N
+base[EXIF_CODE:0x529f80]=b'\0'*(0x529f80-EXIF_CODE)
+base[EXIF_DEFAULT:EXIF_DEFAULT+9]=b'FUJIFILM\0'
+exif_ptrs=[]
+o=EXIF_STRS
+for lab in EXIF_LABELS:
+    bs=lab.encode('ascii')+b'\0'
+    assert len(bs)<=64
+    assert o+len(bs)<0x529f80
+    base[o:o+len(bs)]=bs
+    exif_ptrs.append(o)
+    o=(o+len(bs)+3)&~3
+for i,a in enumerate(exif_ptrs):
+    w32(EXIF_PTRS+i*4,a)
+exif_asm=f'''
+push {{r4, r5, r6, r7, fp, lr}}
+mov r4, r1
+bl #0x1ca170c
+mov r5, r0
+ldrh r2, [r4]
+add r3, r4, #2
+find_loop:
+ cmp r2, #0
+ beq done
+ ldrh r1, [r3]
+ movw ip, #0x131
+ cmp r1, ip
+ beq found
+ add r3, r3, #12
+ sub r2, r2, #1
+ b find_loop
+found:
+ ldr r1, [r3, #8]
+ add r1, r4, r1
+ sub r1, r1, #8
+ mov r6, r1
+ movw r2, #{EXIF_DEFAULT&0xffff}
+ movt r2, #{EXIF_DEFAULT>>16}
+ movw r0, #0xb010
+ movt r0, #0x177
+ ldrb r0, [r0]
+ sub r0, r0, #{FIRST_RAW}
+ cmp r0, #{N}
+ bhs have_str
+ movw r1, #{EXIF_PTRS&0xffff}
+ movt r1, #{EXIF_PTRS>>16}
+ ldr r2, [r1, r0, lsl #2]
+have_str:
+ mov r0, #0
+ mov r1, #0
+zero_loop:
+ str r1, [r6, r0]
+ add r0, r0, #4
+ cmp r0, #64
+ blo zero_loop
+ mov r0, #0
+copy_loop:
+ ldrb r12, [r2, r0]
+ strb r12, [r6, r0]
+ add r0, r0, #1
+ cmp r12, #0
+ bne copy_loop
+ str r0, [r3, #4]
+done:
+ mov r0, r5
+ pop {{r4, r5, r6, r7, fp, pc}}
+'''
+exif_code=asmb(exif_asm,EXIF_CODE)
+assert len(exif_code)<=EXIF_DEFAULT-EXIF_CODE,(len(exif_code),hex(EXIF_DEFAULT-EXIF_CODE))
+assert EXIF_CODE+len(exif_code)<=0x529700,len(exif_code)  # don't even reach old string zone
+base[EXIF_CODE:EXIF_CODE+len(exif_code)]=exif_code
+print('exif hook',len(exif_code),'B at',hex(EXIF_CODE),'default',hex(EXIF_DEFAULT),'ptrs',hex(EXIF_PTRS),'strings end',hex(o))
+
 out=BUILD/'v1.0.0'; os.makedirs(out,exist_ok=True)
 open(out/'ffboot.bin','wb').write(base)
 open(out/'custom_keys.json','w').write(json.dumps(NEWKEYS))

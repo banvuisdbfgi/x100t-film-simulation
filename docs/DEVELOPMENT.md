@@ -99,3 +99,18 @@ X100T 1.11 SD卡启动 增强固件v1.0.0（修复加载版：修正载荷文件
   3）来回切换原厂档与新增档，确认原厂11档颜色/名称/图标不变、新增档不会退回原厂参数；若菜单速度或色彩仍不理想，记录具体档位与现象反馈。
   4）若出现界面空白、图标缺失、无法切换、死机、颜色明显错误：立即关机断电、拔卡回原厂1.11，并重新使用v60包或v57包回退；不要使用v58/v59坏包，也不要在不清理旧文件的情况下覆盖混放。
 - 未验证声明：本版尚未真机实测，未验证真机10档色彩观感、菜单切换体感速度、连续操作/长时间待机/不同SD卡速度下的表现；离线单测与模拟器启动不能替代真机验收。所有新调配的7档颜色参数是按名称与胶片特性给出的工程近似，如真机观感有偏差请指出具体档位再调。
+
+---
+
+## 2026-12-27 更新：EXIF Software 改为 FUJIFILM + 新增滤镜名
+
+- 需求：把成片 EXIF 的 `Software`（0x0131）由 `JacksonEason` 改成富士英文；并让手机导入后能分辨用了哪个新增滤镜。
+- 原因定位：旧 EXIF 钩子来自 `inputs/base_full.bin`（0x529600 调用原厂 IFD0 writer 0x1ca170c，0x529700 字符串 `JacksonEason`），当前 `scripts/patch_firmware.py` 原先没有 EXIF 段。现在在该脚本新增第 8 段，显式覆盖并重建 EXIF 钩子。
+- 新布局：钩子代码 0x529600（180 B）；默认串 `FUJIFILM` 在 0x529800；10 项指针表在 0x529880；10 条滤镜标签在 0x529900～0x5299f4。原厂 0x529600～0x529f80 全零，未覆盖其他数据。
+- 行为：先 `bl #0x1ca170c` 调原厂 IFD0 writer，再遍历 IFD0 条目；找到 tag 0x0131 后读取当前胶片 raw（`0x177b010`）：
+  - raw 0～13（原厂 11 档）与所有异常 raw → `FUJIFILM`；
+  - raw 14～23 → 依次为 `FUJIFILM - CLASSIC Neg.`、`FUJIFILM - FUJI NN`、`FUJIFILM - RICOH POSITIVE`、`FUJIFILM - RICOH NEGATIVE`、`FUJIFILM - 400H`、`FUJIFILM - KODAK 5207`、`FUJIFILM - KODAK Gold`、`FUJIFILM - Kodak Ektar 100`、`FUJIFILM - Kodak Portra 800`、`FUJIFILM - HASSELBLAD`；
+  - 先将该条目预留的 64 B 清零，再复制 ASCII 字符串，count 写为含结束符的长度；不修改 TIFF 偏移、APP1 长度或 JPEG 像素流。
+- 离线测试：`scripts/test_all.py` 新增 EXIF Software hook 用例，覆盖 raw 0～13、14～23、24/32、多 IFD0 条目、无 Software 条目、0 条目；全部 PASS。
+- 构建产物：32 MB 镜像 32,768,000 B，SHA-256 `3cfdb87d3b3313dea013a40c5467efe16a606a367bfff74ed28fce00480d4d9d`；stage3 载荷 116,448 B（0x1c6e0），SHA-256 `cd1691c7a03afa0ab461e1b5afe577e800e3a40a1c5daecfbc8cf299e8887ff2`；STORE 文件名 `CD1691C7.A03`；A.JSN 121 B，SHA-256 `d753a5f84991ae5a6fb6b17510a16aebae3f3acf69c8d8ca980e28c31964b527`；`docs/说明.txt` 1,792 B，SHA-256 `3d887ef1b316a047f565282ea298c6c59d0029d97e056d29b21b768f936186cb`；zip 50,203 B，SHA-256 `53aae6f0848aff566aacd9d3b87ae3ab34f682e1c090b645fb28c064a88e1dad`。
+- 验证状态：离线 hook 测试与 `verify_release.py` 全部通过；EXIF 改动尚未取得新的真机实拍样张，需在真机实拍后确认手机/电脑 EXIF 查看器显示结果。

@@ -230,4 +230,46 @@ for raw in [0,1,3,5,7,8,9,10,11,12,13,14,15,20,23,24,25,32]:
  if 14<=raw<=23: assert got==(0xff000000|CUSTOM_KEYS[raw-14]),(raw,ci,hex(got))
  else: assert got==0,(raw,ci,hex(got))
 print('PASS live stub emulation: raw14..23 -> 10 custom icon keys; stock raw + raw24..32 -> stock continuation')
+
+# ---- 4) EXIF Software hook ----
+mu.mem_map(0x1ca1000,0x1000)
+mu.mem_write(0x1ca170c,struct.pack('<I',0xe12fff1e))  # bx lr: stock IFD0 writer returns
+EXIF_LABELS=['FUJIFILM - CLASSIC Neg.','FUJIFILM - FUJI NN','FUJIFILM - RICOH POSITIVE',
+             'FUJIFILM - RICOH NEGATIVE','FUJIFILM - 400H','FUJIFILM - KODAK 5207',
+             'FUJIFILM - KODAK Gold','FUJIFILM - Kodak Ektar 100',
+             'FUJIFILM - Kodak Portra 800','FUJIFILM - HASSELBLAD']
+def run_exif(raw,entries):
+    buf=0x40000000
+    mu.mem_write(buf,b'\0'*0x300)
+    mu.mem_write(buf,struct.pack('<H',len(entries)))
+    for i,(tag,cnt) in enumerate(entries):
+        mu.mem_write(buf+2+i*12,struct.pack('<HHI',tag,2,cnt))
+        mu.mem_write(buf+2+i*12+8,struct.pack('<I',0x108+i*0x40))
+        mu.mem_write(buf+0x100+i*0x40,b'X'*64)
+    mu.mem_write(0x177b010,bytes([raw]))
+    call(0x529600,{UC_ARM_REG_LR:sentinel,UC_ARM_REG_R0:0x1234,UC_ARM_REG_R1:buf},sentinel)
+    assert mu.reg_read(UC_ARM_REG_R0)==0x1234
+    out=[]
+    for i,(tag,cnt) in enumerate(entries):
+        c=struct.unpack('<I',mu.mem_read(buf+2+i*12+4,4))[0]
+        rawbuf=bytes(mu.mem_read(buf+0x100+i*0x40,64))
+        out.append((c,rawbuf.split(b'\0')[0].decode('ascii'),rawbuf))
+    return out
+for raw in [0,1,3,5,7,8,9,10,11,12,13,24,32]:
+    r=run_exif(raw,[(0x0131,13)])
+    c,s,rawbuf=r[0]
+    assert s=='FUJIFILM' and c==9 and rawbuf[9:]==b'\0'*55,(raw,r)
+for raw in range(14,24):
+    r=run_exif(raw,[(0x0131,13)])
+    exp=EXIF_LABELS[raw-14]; c,s,rawbuf=r[0]
+    assert s==exp and c==len(exp)+1 and rawbuf[c:]==b'\0'*(64-c),(raw,s)
+# Software can be second IFD0 entry; unrelated entry stays untouched
+r=run_exif(16,[(0x010f,20),(0x0131,13)])
+assert r[0][0]==20 and r[0][2]==b'X'*64 and r[1][1]==EXIF_LABELS[2],r
+# no Software tag -> no write, return path preserved
+r=run_exif(14,[(0x010f,20)])
+assert r[0][0]==20 and r[0][2]==b'X'*64,r
+r=run_exif(14,[])
+assert r==[]
+print('PASS EXIF Software hook: FUJIFILM default, 10 custom film labels, 64B zeroing, count exact, multi/absent tag safe')
 print('ALL TESTS PASSED')

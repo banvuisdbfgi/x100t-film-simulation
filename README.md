@@ -91,7 +91,7 @@ SD 卡根目录/
 └── FUJIMOD/
     └── SYSTEM/
         ├── STORE/
-        │   └── FA3C3898.FD6
+        │   └── CD1691C7.A03
         └── X100T111/
             ├── A.JSN
             └── STATE.JSN
@@ -100,8 +100,8 @@ SD 卡根目录/
 复制完成后逐项检查：
 
 - [ ] 根目录下有 `ffboot.bin`（1,488 B）、`ffsys.bin`（1,024 B）、`FM_EXR2.BIN`（56,476 B）。
-- [ ] 根目录下有 `FUJIMOD` 文件夹，且路径为 `FUJIMOD/SYSTEM/STORE/FA3C3898.FD6`。
-- [ ] `FUJIMOD/SYSTEM/STORE/` 里**只有** `FA3C3898.FD6`，没有 `ED00EF01.228`、`32889F02.140` 等旧文件。
+- [ ] 根目录下有 `FUJIMOD` 文件夹，且路径为 `FUJIMOD/SYSTEM/STORE/CD1691C7.A03`。
+- [ ] `FUJIMOD/SYSTEM/STORE/` 里**只有** `CD1691C7.A03`，没有 `ED00EF01.228`、`32889F02.140` 等旧文件。
 - [ ] `FUJIMOD/SYSTEM/X100T111/` 里有 `A.JSN`（121 B）和 `STATE.JSN`（134 B）。
 - [ ] Windows 如果隐藏了扩展名，请打开“文件扩展名”显示，确认不是 `ffboot.bin.bin` 这种双扩展名。
 - [ ] macOS 如果通过 Finder 拷贝，检查并删除 `__MACOSX`、`.DS_Store` 等多余项；也可以在终端执行 `dot_clean -m /Volumes/你的卡名` 清理。
@@ -128,7 +128,7 @@ SD 卡根目录/
 1. 菜单里胶片模拟共 **21 项**：前 11 项是原厂胶片模拟，后 10 项依次为 `CLASSIC Neg.`、`富士NN`、`理光正片`、`理光负片`、`Fujifilm 400H`、`KODAK 5207`、`KODAK Gold`、`Kodak Ektar 100`、`Kodak Portra 800`、`HASSELBLAD`。
 2. Q 菜单里的 10 个新增图标和名称一一对应，没有空白图标、错位或重复。
 3. 切换几档新增滤镜，拍摄页左上/屏幕上的胶片徽标与菜单选择一致。
-4. 试拍一张，检查照片能正常保存、回放；如需要可在电脑上查看 EXIF 的 `Software` 是否为 `JacksonEason`。
+4. 试拍一张，检查照片能正常保存、回放；用电脑或 EXIF 查看器 App 查看 `Software`：原厂 11 档应为 `FUJIFILM`，新增 10 档应为 `FUJIFILM - 胶片名`（如 `FUJIFILM - CLASSIC Neg.`）。手机系统相册的“信息”通常不显示 `Software`。
 5. 再回到原厂档位拍一张，确认原厂 11 档名称、颜色和图标没有变化。
 
 如果以上检查都正常，就可以正常拍摄了；拍摄过程中**保持 SD 卡插在相机里，不要热插拔**。
@@ -172,8 +172,8 @@ SD 卡根目录/
 | 是否写入机身 | 否。仅从 SD 卡加载补丁到 RAM；关机拔卡回到原厂 |
 | 菜单语言 | 中文（含新增胶片中文名称与描述） |
 | 胶片模拟总数 | 21 档 = 原厂 11 档原位保留 + 新增 10 档 |
-| 补丁载荷 | 116,132 B（0x1c5a4），低于启动器 `0x20000`（128 KB）硬上限 |
-| 完整 SD 目录 | 191,930 B（约 187 KB） |
+| 补丁载荷 | 116,448 B（0x1c6e0），低于启动器 `0x20000`（128 KB）硬上限 |
+| 完整 SD 目录 | 177,483 B（约 173 KB） |
 | 开源协议 | GPL-2.0（详见 [`LICENSE`](LICENSE)） |
 
 ## 本版亮点
@@ -182,8 +182,9 @@ SD 卡根目录/
 - **新增图标与拍摄页一致**：每档新增胶片都有独立的 36×36 菜单图标与 80×48 Q 菜单大图标；拍摄页胶片徽标同步匹配，修复“Q 菜单选的滤镜和拍摄页显示不一致”。
 - **色彩重新调校**：旧 19 档方案全部移除（包括旧版理光黑白）；新 10 档重新配色，拉开冷暖、饱和与反差差异，避免“后面几档没区别”和“发灰”的问题。
 - **色彩安全策略**：色彩 stub 先回读目标寄存器，和目标表一致才跳过写入，不一致就整组重写；TH3 每次调用都重抄 56 B 曲线，不做缓存；避免非对齐多寄存器访问，防止再次出现黑屏/新增黑白变彩色的问题。
-- **小体积 + 快速启动**：小启动器 + RAM 补丁覆盖层。`ffboot.bin` 1,488 B、`ffsys.bin` 1,024 B、`FM_EXR2.BIN` 56,476 B、补丁载荷 116,132 B；完整 SD 目录未压缩约 187 KB，zip 约 49 KB。作者真机开机约 2 秒。
-- **保留原有增强**：多画幅、中文界面/描述、EXIF `Software=JacksonEason`、高性能模式等既有功能全部保留。
+- **小体积 + 快速启动**：小启动器 + RAM 补丁覆盖层。`ffboot.bin` 1,488 B、`ffsys.bin` 1,024 B、`FM_EXR2.BIN` 56,476 B、补丁载荷 116,448 B；完整 SD 目录未压缩约 173 KB，zip 约 49 KB。作者真机开机约 2 秒。
+- **EXIF 富士标识与滤镜名**：成片 `Software`（0x0131）字段从 `JacksonEason` 改为 `FUJIFILM`；使用新增 10 档时追加胶片名，如 `FUJIFILM - CLASSIC Neg.`，拍完导入手机后可用 EXIF 查看器辨认滤镜。
+- **保留原有增强**：多画幅、中文界面/描述、高性能模式等既有功能全部保留。
 - **不写机身内部闪存**：所有改动都在 RAM 补丁载荷中；正常关机拔卡即回原厂 1.11。
 
 ## 21 档胶片模拟
@@ -230,7 +231,7 @@ SD 卡根目录/
   - S：3:2 2496×1664、4:3 2224×1664、2.39:1 2496×1048、65:24 2496×920
 - **画幅排序与 Q 菜单**：L/M/S 分组，原厂 3:2 / 16:9 / 1:1 在前，新增 4:3 / 2.39:1 / 65:24 排序一致；Q 菜单画幅标签与 4:3 两行自定义令牌保留。
 - **中文界面**：胶片名称、中文描述、画幅标签均为中文。
-- **EXIF 签名**：拍摄成片 EXIF 的 `Software`（0x0131）字段写入 `JacksonEason`；不改变 TIFF 偏移、APP1 长度或 JPEG 像素流。
+- **EXIF 富士标识与滤镜名**：拍摄成片 EXIF 的 `Software`（0x0131）字段写入 `FUJIFILM`；使用新增 10 档时写入 `FUJIFILM - <胶片名>`（例如 `FUJIFILM - CLASSIC Neg.`）。原厂 11 档统一为 `FUJIFILM`；不改变 TIFF 偏移、APP1 长度或 JPEG 像素流。
 - **高性能模式**：保留 `0x103000` 复位跳板高性能寄存器设置。
 - **快速启动/按需加载**：保留原厂按需加载、`0x8a0008=0`、`0x9413f8` 原厂 `bne`、`resources2` 真实 `bl 0x94cc64` + hook4 重放、hook2 `0x94d46c`、hook3 `0x94d558`、逐行 D-cache clean/invalidate。
 - **未恢复功能**：已撤回的 8 槽配方记忆不包含在本版。
@@ -246,7 +247,7 @@ ffboot.bin                                            1,488 B
 ffsys.bin                                             1,024 B
 FM_EXR2.BIN                                          56,476 B
 说明.txt                                             1,792 B（随包使用方法，仅供查阅，相机不读取）
-FUJIMOD/SYSTEM/STORE/FA3C3898.FD6                    116,132 B
+FUJIMOD/SYSTEM/STORE/CD1691C7.A03                    116,448 B
 FUJIMOD/SYSTEM/X100T111/A.JSN                            121 B
 FUJIMOD/SYSTEM/X100T111/STATE.JSN                        134 B
 ```
@@ -258,11 +259,11 @@ FUJIMOD/SYSTEM/X100T111/STATE.JSN                        134 B
 | `ffboot.bin` | 1,488 B | `a74569eb3ca2a8b58ba4ac023c8b39707c25619cc10a4ef30c70acf59114ea3e` |
 | `ffsys.bin` | 1,024 B | `385b6ae154b9b805802f52ee9c2ee7291bcdcb752a57ed40e7cda1d5f73c3765` |
 | `FM_EXR2.BIN` | 56,476 B | `8a73a2988c83d6940d37d3174412a00df1e3493650c42fed271427ca2a0fc500` |
-| `FUJIMOD/SYSTEM/STORE/FA3C3898.FD6` | 116,132 B | `fa3c3898fd6a055dd27406d5b86d2c58c191572fc82b5c3da8e040ee5916dd94` |
-| `FUJIMOD/SYSTEM/X100T111/A.JSN` | 121 B | `3f6c1e62a549ed8b0cf562cff632f20b27b2724b0734e90316d607ba0de17dcc` |
+| `FUJIMOD/SYSTEM/STORE/CD1691C7.A03` | 116,448 B | `cd1691c7a03afa0ab461e1b5afe577e800e3a40a1c5daecfbc8cf299e8887ff2` |
+| `FUJIMOD/SYSTEM/X100T111/A.JSN` | 121 B | `d753a5f84991ae5a6fb6b17510a16aebae3f3acf69c8d8ca980e28c31964b527` |
 | `FUJIMOD/SYSTEM/X100T111/STATE.JSN` | 134 B | `c2e6072c0c6f5a5cded374cc16ad125d48da57d364c9d1126702361f99971053` |
 
-> `FUJIMOD/SYSTEM/...` 是启动器写死读取的目录名，不能改成其他名字。STORE 文件名规则：取载荷 SHA-256 前 8 位十六进制 + `.` + 第 9～11 位，全部大写；本版为 `FA3C3898.FD6`。
+> `FUJIMOD/SYSTEM/...` 是启动器写死读取的目录名，不能改成其他名字。STORE 文件名规则：取载荷 SHA-256 前 8 位十六进制 + `.` + 第 9～11 位，全部大写；本版为 `CD1691C7.A03`。
 
 ## 验证状态
 
@@ -270,10 +271,10 @@ FUJIMOD/SYSTEM/X100T111/STATE.JSN                        134 B
 
 | 产物 | 结果 |
 | --- | --- |
-| 32 MB 目标镜像 `build/v1.0.0/ffboot.bin` | 32,768,000 B，SHA-256 `d3c16cc9d82079d6d1dd0438184e2ed0267b7d5852d97c0a29cdbba1e405bc42` |
-| stage3 补丁载荷 `build/v1.0.0/stage3_payload.bin` | 116,132 B（0x1c5a4），SHA-256 `fa3c3898fd6a055dd27406d5b86d2c58c191572fc82b5c3da8e040ee5916dd94` |
-| 载荷相对 loader 上限 | 低于 `0x20000`（131,072 B）14,940 B |
-| STORE 文件名 | `FA3C3898.FD6` = SHA 前 8 位 + `.` + 第 9～11 位，大写 |
+| 32 MB 目标镜像 `build/v1.0.0/ffboot.bin` | 32,768,000 B，SHA-256 `3cfdb87d3b3313dea013a40c5467efe16a606a367bfff74ed28fce00480d4d9d` |
+| stage3 补丁载荷 `build/v1.0.0/stage3_payload.bin` | 116,448 B（0x1c6e0），SHA-256 `cd1691c7a03afa0ab461e1b5afe577e800e3a40a1c5daecfbc8cf299e8887ff2` |
+| 载荷相对 loader 上限 | 低于 `0x20000`（131,072 B）14,624 B |
+| STORE 文件名 | `CD1691C7.A03` = SHA 前 8 位 + `.` + 第 9～11 位，大写 |
 | `A.JSN` | `/boot/fujimod.bin` 哈希与载荷一致 |
 | `scripts/test_all.py` | `ALL TESTS PASSED` |
 
@@ -288,11 +289,13 @@ FUJIMOD/SYSTEM/X100T111/STATE.JSN                        134 B
 - **图标**：10 个新 36×36 与 10 个新 80×48 GVFF 描述符解析通过；14 处 getter 上限 `0xc0e` 正确。
 - **菜单/文本/Q 记录**：4 个菜单节点均为“原厂 11 行 + 新 10 行”共 21 项；Q 直连 tile 10 项 + 终止符；旧 19 档文本槽清空，不存在旧 RICOH 残留。
 - **live badge**：6 条 OSD 链仅末条 BNE 改为自定义 stub，原厂分支逐字节不变；raw 14～23 映射 `0xc05～0xc0e`。
+- **EXIF Software hook**：原厂 11 档与异常 raw 写 `FUJIFILM`；raw 14～23 写 10 个 `FUJIFILM - …` 标签；校验 64 B 清零、count 精确、多条目/无 Software 条目安全。
 - **stage3 解码**：Unicorn 执行载荷内 ARM copy_group，结果与目标状态逐字节一致。
 
 ### 真机状态
 
 - 作者已在真机确认最终包可以正常卡启动、菜单和滤镜可用；实际开机约 **2 秒**。
+- 本次 EXIF 的富士标识/滤镜名写入已通过离线 hook 测试，尚待实拍样张确认。
 - 离线测试与模拟器启动不能替代真机验收。不同批次机身、SD 卡速度、原厂固件小版本可能存在差异；新增 10 档颜色是按胶片特性给出的工程近似，如真机观感有偏差，请附档位和样张反馈。
 
 ## 从源码构建与复现
@@ -337,11 +340,11 @@ bash scripts/build_all.sh
 ```text
 build/v1.0.0/ffboot.bin
   size   32768000
-  sha256 d3c16cc9d82079d6d1dd0438184e2ed0267b7d5852d97c0a29cdbba1e405bc42
+  sha256 3cfdb87d3b3313dea013a40c5467efe16a606a367bfff74ed28fce00480d4d9d
 
 build/v1.0.0/stage3_payload.bin
-  size   116132
-  sha256 fa3c3898fd6a055dd27406d5b86d2c58c191572fc82b5c3da8e040ee5916dd94
+  size   116448
+  sha256 cd1691c7a03afa0ab461e1b5afe577e800e3a40a1c5daecfbc8cf299e8887ff2
 ```
 
 ## 仓库结构
@@ -378,18 +381,19 @@ build/v1.0.0/stage3_payload.bin
 
 ## 技术说明
 
-- **整体架构**：小启动器 + RAM 补丁覆盖层。启动器从 SD 卡读取 `116,132 B` 的 stage3 载荷到 `0x1d020000`，载荷把差异写入 RAM，并安装颜色/图标/菜单/OSD 等 hook；不改写机身内部闪存。
-- **载荷上限修复**：启动器 `FM_EXR2.BIN` 在运行时执行 `mov r1, #0x20000`，stage3 最大 128 KB。本版通过合并相隔 1～2 字节的增量段，把载荷从 133,224 B 压到 116,132 B，低于上限 14,940 B，目标镜像内容不变。
-- **STORE 命名规则**：载荷必须按 SHA-256 前 8 位 + `.` + 第 9～11 位大写命名；本版为 `FA3C3898.FD6`，并写入 `A.JSN` 的 `/boot/fujimod.bin` 哈希。
+- **整体架构**：小启动器 + RAM 补丁覆盖层。启动器从 SD 卡读取 `116,448 B` 的 stage3 载荷到 `0x1d020000`，载荷把差异写入 RAM，并安装颜色/图标/菜单/OSD 等 hook；不改写机身内部闪存。
+- **载荷上限修复**：启动器 `FM_EXR2.BIN` 在运行时执行 `mov r1, #0x20000`，stage3 最大 128 KB。本版通过合并相隔 1～2 字节的增量段，把载荷从 133,224 B 压到 116,448 B，低于上限 14,624 B，目标镜像内容不变。
+- **STORE 命名规则**：载荷必须按 SHA-256 前 8 位 + `.` + 第 9～11 位大写命名；本版为 `CD1691C7.A03`，并写入 `A.JSN` 的 `/boot/fujimod.bin` 哈希。
 - **色彩隔离**：原厂 11 档的 42 条曲线表、raw5 分派、菜单图标、OSD 描述符逐字节恢复原厂；新 10 档只走 raw 14～23。
 - **缓存安全**：色彩 stub 回读 `0x15327b4` / `0x1532814` 的 8 个字，逐字比较，一致才跳过，不一致 8 字全部重写；TH3 每次 raw 14～23 都重抄 56 B 曲线，不缓存旧值；避免非 4 字节对齐的多寄存器访存。
 - **live badge**：6 条原厂 OSD 链的原厂分支逐字节不变，仅最后 raw 不匹配的 `BNE` 改为自定义 stub，将 raw 14～23 映射到 10 个自定义图标 key。
+- **EXIF 写入**：`0x529600` 钩子先调用原厂 IFD0 writer，再遍历 IFD0 条目查找 `Software`（0x0131），按当前胶片 raw（`0x177b010`）写 `FUJIFILM` 或对应 `FUJIFILM - 胶片名`；只改该条目的 64 B 字符串区与 count，不改 TIFF 偏移、APP1 长度或 JPEG 像素流。
 - 更详细的地址、表项、哈希与测试记录见 [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md)。
 
 ## 常见问题
 
 **Q：开机后完全是原厂界面，只有 11 档？**
-A：优先检查：① 是否同时按住 `CMD_PUSH + Fn1` 开机；② 旧 STORE 文件是否没清；③ `FUJIMOD/SYSTEM/STORE/` 下是否为 `FA3C3898.FD6`，且 `A.JSN` 哈希匹配；④ 是否误放了旧版 `ED00EF01.228` 或 `32889F02.140`。
+A：优先检查：① 是否同时按住 `CMD_PUSH + Fn1` 开机；② 旧 STORE 文件是否没清；③ `FUJIMOD/SYSTEM/STORE/` 下是否为 `CD1691C7.A03`，且 `A.JSN` 哈希匹配；④ 是否误放了旧版 `ED00EF01.228` 或 `32889F02.140`。
 
 **Q：黑屏、图标缺失、无法切换、死机怎么办？**
 A：立即关机断电，拔卡开机回原厂 1.11；然后清空 SD 卡上的旧版文件，重新复制 `X100T_v1.0.0.zip` 的内容。不要在旧文件上覆盖混放。
@@ -403,6 +407,9 @@ A：本版不写机身内部闪存；正常关机拔卡再开机就是原厂 1.1
 **Q：新增 10 档颜色是直接拍就有吗？**
 A：是机内色彩管线（矩阵 + 色度 + 28 点曲线）直接作用，不是后期 LUT；具体观感受现场光线、白平衡与曝光影响，建议在相同场景下与原厂档位对比。
 
+**Q：拍完导入手机，怎么知道用了哪个滤镜？**
+A：手机系统相册的“信息”通常不显示 `Software` 字段。装一个 EXIF 查看器 App，打开照片查看 `Software`：显示 `FUJIFILM - CLASSIC Neg.` 这类带后缀的是新增档位；只显示 `FUJIFILM` 说明是原厂 11 档之一。电脑上右键查看文件属性/详情也能看到。
+
 ## 更新日志
 
 ### v1.0.0（首个公开大版本）
@@ -410,10 +417,12 @@ A：是机内色彩管线（矩阵 + 色度 + 28 点曲线）直接作用，不�
 - 按指定名单重做新增滤镜：原厂 11 档原位保留 + 新增 10 档（CLASSIC Neg.、富士NN、理光正片、理光负片、Fujifilm 400H、KODAK 5207、KODAK Gold、Kodak Ektar 100、Kodak Portra 800、HASSELBLAD）。
 - 删除旧 19 档自定义滤镜及 `RICOH B&W HC`，清空旧文本槽，避免名称/图标残留。
 - 10 档新增独立 36×36 菜单图标、80×48 Q 菜单大图标与 live badge 映射。
-- 修复 STORE 文件名规则：`FA3C3898.FD6`，`A.JSN` 哈希同步。
-- 压缩增量段：载荷 133,224 B → 116,132 B，低于启动器 128 KB 限制。
+- 修复 STORE 文件名规则：`CD1691C7.A03`，`A.JSN` 哈希同步。
+- 载荷 116,448 B，低于启动器 128 KB 限制（余 14,624 B）。
 - 采用色彩安全策略（回读校验、TH3 不缓存、无对齐多寄存器访问）。
-- 保留既有画幅、中文界面、EXIF、快速启动、缓存与按需加载修复。
+- 保留既有画幅、中文界面、快速启动、缓存与按需加载修复。
+- EXIF `Software`（0x0131）由 `JacksonEason` 改为 `FUJIFILM`；新增 10 档追加胶片名（如 `FUJIFILM - CLASSIC Neg.`），便于手机端用 EXIF 查看器识别滤镜。
+- 重新打包：载荷 116,448 B，STORE 文件名 `CD1691C7.A03`，`A.JSN` 与全部校验值同步。
 - 发布包内 `说明.txt` 改为精简使用方法；工程记录与验证存档移至仓库 `docs/DEVELOPMENT.md`，不随包分发。
 
 ## 许可证与致谢
