@@ -6,8 +6,6 @@
 
 个人研究项目，与 FUJIFILM 富士胶片公司无关，非官方固件。**不写机身内部闪存，正常关机拔卡开机即回原厂 1.11。**
 
-![封面：21 档胶片模拟装进 X100T](docs/images/01_cover.png)
-
 ## 使用方式
 
 > **直接下载开机包：[X100T_v1.0.1.zip](https://github.com/banvuisdbfgi/x100t-film-simulation/releases/download/v1.0.1/X100T_v1.0.1.zip)**
@@ -266,6 +264,10 @@ FUJIMOD/SYSTEM/X100T111/STATE.JSN                        134 B
 | `FUJIMOD/SYSTEM/X100T111/STATE.JSN` | 134 B | `c2e6072c0c6f5a5cded374cc16ad125d48da57d364c9d1126702361f99971053` |
 
 > `FUJIMOD/SYSTEM/...` 是启动器写死读取的目录名，不能改成其他名字。STORE 文件名规则：取载荷 SHA-256 前 8 位十六进制 + `.` + 第 9～11 位，全部大写；本版为 `B7B609B5.BDD`。
+
+![校准后 11 档色卡对比](docs/images/06_color_chart.png)
+
+*校准后 11 档色卡对比（第一格 PROVIA 参考，模拟器注入标准色卡同曝光拍摄）。*
 
 ## 验证状态
 
