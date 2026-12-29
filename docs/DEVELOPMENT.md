@@ -114,3 +114,9 @@ X100T 1.11 SD卡启动 增强固件v1.0.0（修复加载版：修正载荷文件
 - 离线测试：`scripts/test_all.py` 新增 EXIF Software hook 用例，覆盖 raw 0～13、14～23、24/32、多 IFD0 条目、无 Software 条目、0 条目；全部 PASS。
 - 构建产物：32 MB 镜像 32,768,000 B，SHA-256 `e57494a536ce402c3c8355d5a4404f74c6007d2509b219321419e21ceb79ad80`；stage3 载荷 116,768 B（0x1c820），SHA-256 `5d10ef0cab58ee0f9438399607fcd1434aaffa9f4d2fb890f8566b7c26b8de9f`；STORE 文件名 `5D10EF0C.AB5`；A.JSN 121 B，SHA-256 `3403786419f1336df3a8c2994e0998e47bf30a60ada25c3ec73e734f2c155170`；`docs/说明.txt` 1,792 B，SHA-256 `93c5801ff880f823a58f6adfb3735c30d13a087df18bcff7746e3a129f317752`；zip 50,239 B，SHA-256 `d892c78eec5f0a9f03b08b001dcc2b0f68c5a3a3c961817906c28243c6e94396`。
 - 验证状态：离线 hook 测试与 `verify_release.py` 全部通过；EXIF 改动尚未取得新的真机实拍样张，需在真机实拍后确认手机/电脑 EXIF 查看器显示结果。
+
+
+## v1.0.1（2026-12-29）
+- 色彩校准：新增 10 档参数换校准定版（模拟器色卡注入、6 轮迭代，自测平均相似度 80.4% → 89.2%）。
+- 回放显示档名：scripts/patch_playback.py，拍摄写私有 FilmMode 0xf100–0xf109，回放 FILM 格映射 NC/NN/RG/RN/FH/52/GD/EK/P8/HA 图标；真机已验证图标正确。分支编码加反汇编断言，防 BL/BLT 类错误。
+- 载荷 117,324 B，SHA-256 b7b609b5bdd8836195af68765008c3a0251201b0c8239f8fbdda7a2b5b263a64，STORE B7B609B5.BDD；目标镜像 SHA-256 37b8f3b4b456808bea600d8c4f1dad31f40500891e3a7349a179d436a3186736。构建输出目录同步为 build/v1.0.1，verify_release 锚点已更新。

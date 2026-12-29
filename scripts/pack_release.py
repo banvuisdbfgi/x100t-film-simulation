@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the v1.0.0 SD-card folder and zip from build outputs + vendor files."""
+"""Assemble the v1.0.1 SD-card folder and zip from build outputs + vendor files."""
 import hashlib, json, shutil, zipfile
 from pathlib import Path
 from paths import ROOT, BUILD
@@ -9,10 +9,10 @@ DOC = ROOT / "docs" / "说明.txt"
 STATE = '{"a":{"gen":1,"attempts":0,"confirmed":false},"b":{"gen":-1,"attempts":0,"confirmed":false},"stage2":{"attempts":0,"confirmed":false}}'
 
 def main():
-    payload = (BUILD / "v1.0.0" / "stage3_payload.bin").read_bytes()
+    payload = (BUILD / "v1.0.1" / "stage3_payload.bin").read_bytes()
     sha = hashlib.sha256(payload).hexdigest()
     store_name = sha[:8].upper() + "." + sha[8:11].upper()
-    out = BUILD / "dist" / "X100T_v1.0.0"
+    out = BUILD / "dist" / "X100T_v1.0.1"
     if out.exists():
         shutil.rmtree(out)
     (out / "FUJIMOD" / "SYSTEM" / "STORE").mkdir(parents=True)
@@ -26,7 +26,7 @@ def main():
     (out / "FUJIMOD" / "SYSTEM" / "X100T111" / "A.JSN").write_text(a_jsn, encoding="utf-8")
     (out / "FUJIMOD" / "SYSTEM" / "X100T111" / "STATE.JSN").write_text(STATE, encoding="utf-8")
 
-    zpath = BUILD / "dist" / "X100T_v1.0.0.zip"
+    zpath = BUILD / "dist" / "X100T_v1.0.1.zip"
     dirs = ["FUJIMOD/", "FUJIMOD/SYSTEM/", "FUJIMOD/SYSTEM/STORE/",
             "FUJIMOD/SYSTEM/X100T111/"]
     files = ["ffboot.bin", "ffsys.bin", "FM_EXR2.BIN", "说明.txt",

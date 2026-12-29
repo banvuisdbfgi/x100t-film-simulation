@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""Verify build outputs and the packaged SD-card zip against v1.0.0 known-good hashes."""
+"""Verify build outputs and the packaged SD-card zip against v1.0.1 known-good hashes."""
 import hashlib, json, sys, zipfile
 from pathlib import Path
 from paths import ROOT, BUILD
 
 EXPECT = {
-    "build/v1.0.0/ffboot.bin": (32768000, "e57494a536ce402c3c8355d5a4404f74c6007d2509b219321419e21ceb79ad80"),
-    "build/v1.0.0/stage3_payload.bin": (116768, "5d10ef0cab58ee0f9438399607fcd1434aaffa9f4d2fb890f8566b7c26b8de9f"),
+    "build/v1.0.1/ffboot.bin": (32768000, "37b8f3b4b456808bea600d8c4f1dad31f40500891e3a7349a179d436a3186736"),
+    "build/v1.0.1/stage3_payload.bin": (117324, "b7b609b5bdd8836195af68765008c3a0251201b0c8239f8fbdda7a2b5b263a64"),
     "vendor/sd-boot-0.3.1/ffboot.bin": (1488, "a74569eb3ca2a8b58ba4ac023c8b39707c25619cc10a4ef30c70acf59114ea3e"),
     "vendor/sd-boot-0.3.1/ffsys.bin": (1024, "385b6ae154b9b805802f52ee9c2ee7291bcdcb752a57ed40e7cda1d5f73c3765"),
     "vendor/sd-boot-0.3.1/FM_EXR2.BIN": (56476, "8a73a2988c83d6940d37d3174412a00df1e3493650c42fed271427ca2a0fc500"),
-    "docs/说明.txt": (1792, "93c5801ff880f823a58f6adfb3735c30d13a087df18bcff7746e3a129f317752"),
+    "docs/说明.txt": (1664, "b2cc2fc5450c0faa749d45030ebccd3c5a113ccf25bfd8055621f75f8ac297f9"),
 }
-ZIP_NAME = "X100T_v1.0.0.zip"
+ZIP_NAME = "X100T_v1.0.1.zip"
 ZIP_FILES = {
     "ffboot.bin": EXPECT["vendor/sd-boot-0.3.1/ffboot.bin"][1],
     "ffsys.bin": EXPECT["vendor/sd-boot-0.3.1/ffsys.bin"][1],
     "FM_EXR2.BIN": EXPECT["vendor/sd-boot-0.3.1/FM_EXR2.BIN"][1],
     "说明.txt": EXPECT["docs/说明.txt"][1],
-    "FUJIMOD/SYSTEM/STORE/5D10EF0C.AB5": EXPECT["build/v1.0.0/stage3_payload.bin"][1],
-    "FUJIMOD/SYSTEM/X100T111/A.JSN": "3403786419f1336df3a8c2994e0998e47bf30a60ada25c3ec73e734f2c155170",
+    "FUJIMOD/SYSTEM/STORE/B7B609B5.BDD": EXPECT["build/v1.0.1/stage3_payload.bin"][1],
+    "FUJIMOD/SYSTEM/X100T111/A.JSN": "fdbc712abefdb2b167c27962cc5352abf40c950a941d009312b45fa069b38322",
     "FUJIMOD/SYSTEM/X100T111/STATE.JSN": "c2e6072c0c6f5a5cded374cc16ad125d48da57d364c9d1126702361f99971053",
 }
 

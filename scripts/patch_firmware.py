@@ -1,4 +1,4 @@
-# v1.0.0: stock 11 film simulations in original positions + 10 user-selected custom looks
+# v1.0.1: stock 11 film simulations in original positions + 10 user-selected custom looks
 # Baseline: v41 full image (inputs/base_full.bin), SHA-256 checked below.
 #      (1 CLASSIC Neg., 2 富士NN, 3 理光正片, 4 理光负片, 5 Fujifilm 400H,
 #       6 KODAK 5207, 7 KODAK Gold, 8 Kodak Ektar 100, 9 Kodak Portra 800, 10 HASSELBLAD)
@@ -486,9 +486,9 @@ assert EXIF_CODE+len(exif_code)<=0x529700,len(exif_code)  # don't even reach old
 base[EXIF_CODE:EXIF_CODE+len(exif_code)]=exif_code
 print('exif hook',len(exif_code),'B at',hex(EXIF_CODE),'default',hex(EXIF_DEFAULT),'ptrs',hex(EXIF_PTRS),'strings end',hex(o))
 
-out=BUILD/'v1.0.0'; os.makedirs(out,exist_ok=True)
+out=BUILD/'v1.0.1'; os.makedirs(out,exist_ok=True)
 open(out/'ffboot.bin','wb').write(base)
 open(out/'custom_keys.json','w').write(json.dumps(NEWKEYS))
-print('v1.0.0 raw sha',hashlib.sha256(base).hexdigest(),len(base))
+print('v1.0.1 raw sha',hashlib.sha256(base).hexdigest(),len(base))
 print('stock keys',[hex(x) for x in STOCK_KEYS])
 print('new keys ',[hex(x) for x in NEWKEYS])

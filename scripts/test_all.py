@@ -10,10 +10,10 @@ from keystone import Ks,KS_ARCH_ARM,KS_MODE_ARM,KS_MODE_LITTLE_ENDIAN
 from patch_live_badge import apply_live_badge_fix,STARTS,CUSTOM_KEYS
 import x100t_make_icons as mi
 KS=Ks(KS_ARCH_ARM,KS_MODE_ARM|KS_MODE_LITTLE_ENDIAN)
-b=open(BUILD/'v1.0.0'/'ffboot.bin','rb').read()
+b=open(BUILD/'v1.0.1'/'ffboot.bin','rb').read()
 stock=open(INPUTS/'x100t_1.11.flat.bin','rb').read()
 looks=json.load(open(DATA/'color.json')); FAMS=[8,6,8,8,5,6,7,4,5,6]
-NEWKEYS=json.load(open(BUILD/'v1.0.0'/'custom_keys.json'))
+NEWKEYS=json.load(open(BUILD/'v1.0.1'/'custom_keys.json'))
 assert len(looks)==10 and NEWKEYS==list(range(0xc05,0xc0f))
 
 # ---- 1) hooks: colors, TH3, family ----

@@ -3,7 +3,7 @@ from capstone import *
 
 STARTS=[0x1acc9a8,0x1acd9ec,0x1ace9b8,0x1b71efc,0x1b733d0,0x1b74890]
 # raw14..32 -> custom icon keys in v54 menu order (stock raw0..13 are left to stock OSD code)
-CUSTOM_KEYS=list(range(0xc05,0xc0f))  # 10 custom 36x36 keys in extended high icon table (v1.0.0)
+CUSTOM_KEYS=list(range(0xc05,0xc0f))  # 10 custom 36x36 keys in extended high icon table (v1.0.1)
 N_CUSTOM=len(CUSTOM_KEYS)
 assert N_CUSTOM==10
 

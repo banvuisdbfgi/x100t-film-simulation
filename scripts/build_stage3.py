@@ -3,6 +3,7 @@ import json,struct,sys,hashlib,os
 from keystone import Ks, KS_ARCH_ARM, KS_MODE_ARM, KS_MODE_LITTLE_ENDIAN
 from paths import INPUTS, BUILD, DATA
 from patch_live_badge import apply_live_badge_fix
+from patch_playback import apply_playback_fix
 SRC=0x1d020000
 DST=0x1e000000
 HOOK1_SITE=0x1d84; HOOK2_SITE=0x94d46c; HOOK3_SITE=0x94d558; HOOK4_SITE=0x94e240
@@ -157,9 +158,11 @@ def make_payload(table_data):
 def build():
     c=json.load(open(DATA/'boot-patch.generated.json'))
     units={u['name']:u for u in c['units']}
-    a=open(INPUTS/'x100t_1.11.flat.bin','rb').read(); b=bytearray(open(BUILD/'v1.0.0'/'ffboot.bin','rb').read())
+    a=open(INPUTS/'x100t_1.11.flat.bin','rb').read(); b=bytearray(open(BUILD/'v1.0.1'/'ffboot.bin','rb').read())
     b,lb_res=apply_live_badge_fix(b,KS)
     print('live badge patch stubs:',[(hex(x),len(y)) for x,y in lb_res])
+    b,pb_res=apply_playback_fix(b,KS)
+    print('playback patch stubs:',[(hex(x),len(y)) for x,y in pb_res])
     b=bytes(b)
     runs=[];i=0
     while i<len(a):
@@ -223,7 +226,7 @@ def build():
             tb+=data; prev=addr+length
         groups.append(bytes(tb))
     payload,tabs=make_payload([bytes(g) for g in groups])
-    open(BUILD/'v1.0.0'/'stage3_payload.bin','wb').write(payload)
+    open(BUILD/'v1.0.1'/'stage3_payload.bin','wb').write(payload)
     print('payload',len(payload),'sha256',hashlib.sha256(payload).hexdigest())
     # verify simulated table patching yields v41
     mem=bytearray(a)
@@ -243,7 +246,7 @@ def build():
     for addr,w in STOCK_KEEP.items(): expected[addr:addr+4]=struct.pack('<I',w)
     expected[0x94e23c:0x94e240]=a[0x94e23c:0x94e240]  # restore stock resources2 runtime load call
     assert bytes(mem)==expected
-    print('simulated apply all groups -> v1.0.0 (+ stock loader calls kept): OK')
+    print('simulated apply all groups -> v1.0.1 (+ stock loader calls kept): OK')
     return payload,tabs
 if __name__=='__main__':
     build(); sys.stdout.flush(); os._exit(0)
